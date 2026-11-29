@@ -89,6 +89,11 @@ template <typename T> bool existeTema(const string &t, const coleccionITF<T> &c)
 template <typename T> string delTema(const string &t, const string &separador,
                const coleccionITF<T> &c);
 
+// Recorre el ABB en preorden y concatena los identificadores
+// de los ítems cuyo tema coincide con t.
+template <typename T> void delTemaAux(const string &t, const string &separador,
+              typename coleccionITF<T>::Nodo *p, string &resultado, bool &esPrimero);
+
 // Elimina de c todos los ítems i cuyo tema es igual a t.
 template <typename T> void zanjarTema(const string &t, coleccionITF<T> &c);
 
@@ -153,6 +158,10 @@ private:
   template <typename U> friend void borrarRec(const string &ident, typename coleccionITF<U>::Nodo *&p, bool &borrado);
   template <typename U> friend void obsoletosRec(const Fecha &f, const string &separador,
                                                  typename coleccionITF<U>::Nodo *p, string &resultado);
+  template <typename U> friend void delTemaAux(const string &t, const string &separador,
+                                                typename coleccionITF<U>::Nodo *p, string &resultado, 
+                                                bool &esPrimero);
+
 
   Nodo *raiz;       // Puntero a la raíz del ABB (nullptr si la colección está vacía)
   Pila<Nodo*> iter; // Pila del iterador: nodos pendientes de visitar en el
@@ -162,52 +171,69 @@ private:
 
 // Implementación de las operaciones del TAD genérico coleccionITF
 
-template <typename T> void crear(coleccionITF<T> &c) {
-  c.primero = nullptr;
-  c.iterador = nullptr;
-  c.total = 0;
+template <typename T> void crear(coleccionITF<T> &c) { 
+  c.raiz = nullptr;           // Árbol vacío
+  crearVacia(c.iter);         // Inicialización pila
+  c.total = 0;                // Sin elementos
 }
 
 template <typename T> bool anyadir(coleccionITF<T> &c, const T &i) {
   string idNuevo = identificador(i);
 
-  // Caso 1: La lista está vacía o el nuevo identificador es menor que el
-  // primero
-  if (c.primero == nullptr || identificador(c.primero->dato) > idNuevo) {
-    typename coleccionITF<T>::Nodo *nuevoNodo =
-        new typename coleccionITF<T>::Nodo;
-    nuevoNodo->dato = i;
-    nuevoNodo->pNext = c.primero;
-    c.primero = nuevoNodo;
-    c.total++;
-    return true;
+  // Búsqueda desde la raíz
+  typename coleccionITF<T>::Nodo *actual = c.raiz;  
+
+  // Puntero para guardar el padre del nodo actual
+  typename coleccionITF<T>::Nodo *padre = nullptr;
+
+  // Posición en la que insertar el nuevo ítem
+  while (actual != nullptr) {
+
+    /* Si ya existe un ítem con ese identificador,
+      no se inserta y se devuelve false. */
+    if (identificador(actual->dato) == idNuevo) {
+      return false;
+    }
+
+    // Guardamos el nodo actual 
+    padre = actual;
+
+    // Si el identificador es menor bajamos izq.
+    if (idNuevo < identificador(actual->dato)) {
+      actual = actual->izq;
+    }
+    // Si es mayor bajamos dcha.
+    else {
+      actual = actual->der;
+    }
   }
 
-  // Si el primero ya tiene el mismo identificador, no se inserta
-  if (identificador(c.primero->dato) == idNuevo) {
-    return false;
-  }
-
-  // Caso 2: Buscar posición ordenada en el resto de la lista
-  typename coleccionITF<T>::Nodo *actual = c.primero;
-  while (actual->pNext != nullptr &&
-         identificador(actual->pNext->dato) < idNuevo) {
-    actual = actual->pNext;
-  }
-
-  // Si ya existe un ítem con ese identificador, no se inserta
-  if (actual->pNext != nullptr &&
-      identificador(actual->pNext->dato) == idNuevo) {
-    return false;
-  }
-
-  // Insertar el nuevo nodo en su posición ordenada
+  // Posición libre encontrada
+  // Reservamos memoria para el nuevo nodo
   typename coleccionITF<T>::Nodo *nuevoNodo =
       new typename coleccionITF<T>::Nodo;
+
+  // Inicializamos los campos del nuevo nodo
   nuevoNodo->dato = i;
-  nuevoNodo->pNext = actual->pNext;
-  actual->pNext = nuevoNodo;
+  nuevoNodo->izq = nullptr;
+  nuevoNodo->der = nullptr;
+
+  // Árbol vacío
+  if (padre == nullptr) {
+    c.raiz = nuevoNodo;
+  }
+  // Insertamos como hijo izqdo
+  else if (idNuevo < identificador(padre->dato)) {
+    padre->izq = nuevoNodo;
+  }
+  // Insertamos como hijo dcho
+  else {
+    padre->der = nuevoNodo;
+  }
+
+  // Incrementamos núm. de ítems
   c.total++;
+
   return true;
 }
 
@@ -390,25 +416,44 @@ template <typename T> bool existeTema(const string &t, const coleccionITF<T> &c)
   return false;
 }
 
-template <typename T> string delTema(const string &t, const string &separador,
+template <typename T>
+string delTema(const string &t, const string &separador,
                const coleccionITF<T> &c) {
+
   string resultado = "";
   bool esPrimero = true;
-  typename coleccionITF<T>::Nodo *act = c.primero;
 
-  // Recorremos la lista en orden lexicográfico de identificadores
-  while (act != nullptr) {
-    if (tema(act->dato) == t) {
+  // Iniciamos el recorrido en preorden desde la raíz.
+  delTemaAux<T>(t, separador, c.raiz, resultado, esPrimero);
+
+  return resultado;
+}
+
+template <typename T> void delTemaAux(const string &t, const string &separador,
+                    typename coleccionITF<T>::Nodo *p,
+                    string &resultado, bool &esPrimero) {
+
+  if (p != nullptr) {
+
+    // RAÍZ: comprobamos si coincide el tema.
+    if (tema(p->dato) == t) {
+
+      // Añadimos separador si no es el primer ítem.
       if (!esPrimero) {
         resultado += separador;
       }
-      resultado += identificador(act->dato);
+
+      // Concatenamos el identificador.
+      resultado += identificador(p->dato);
       esPrimero = false;
     }
-    act = act->pNext;
-  }
 
-  return resultado;
+    // IZQUIERDA: recorremos el subárbol izquierdo.
+    delTemaAux<T>(t, separador, p->izq, resultado, esPrimero);
+
+    // DERECHA: recorremos el subárbol derecho.
+    delTemaAux<T>(t, separador, p->der, resultado, esPrimero);
+  }
 }
 
 template <typename T> bool esVacia(const coleccionITF<T> &c) {
@@ -417,9 +462,18 @@ template <typename T> bool esVacia(const coleccionITF<T> &c) {
 
 template <typename T> int tamanyo(const coleccionITF<T> &c) { return c.total; }
 
-// Operaciones del iterador de la colección (recorrido ordenado ascendente)
+
 template <typename T> void iniciarIterador(coleccionITF<T> &c) {
-  c.iterador = c.primero;
+  liberar(c.iter);                                // Vaciamos pila
+
+  typename coleccionITF<T>::Nodo *actual = c.raiz;    // Comenzamos desde la raíz
+
+  while (actual != nullptr) {                         // Rama izq. del ABB
+
+    apilar(c.iter, actual);                       // Guardamos nodo actual
+
+    actual = actual->izq;                             // Avanzamos
+  }
 }
 
 template <typename T> bool existeSiguiente(const coleccionITF<T> &c) {
