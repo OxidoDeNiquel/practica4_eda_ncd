@@ -2,15 +2,21 @@ name: CI - Tests EDA Práctica 4
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
     branches: ['**']
   workflow_dispatch:
+
+# Una ejecución nueva de la misma rama/PR cancela la anterior.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   suite:
     name: Batería completa (cumplimiento, unitarios, sanitizers, fuzz, valgrind)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Instalar valgrind
@@ -32,6 +38,7 @@ jobs:
     # lab000 puede tener un compilador antiguo: se prueba con varias versiones
     name: Compilación y casos con ${{ matrix.imagen }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     container: ${{ matrix.imagen }}
     strategy:
       fail-fast: false
@@ -47,6 +54,7 @@ jobs:
   clang:
     name: Compilación y tests con clang
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Ejecutar tests/run_tests.sh con clang++
@@ -58,7 +66,8 @@ jobs:
   mutantes:
     name: Pruebas de mutación (¿los tests detectan fallos?)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Ejecutar tests/mutantes.py
-        run: python3 tests/mutantes.py
+        run: python3 -u tests/mutantes.py

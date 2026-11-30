@@ -16,6 +16,7 @@ Uso: python3 tests/mutantes.py [filtro]
 
 import glob
 import os
+import resource
 import shutil
 import subprocess
 import sys
@@ -95,10 +96,18 @@ MUTANTES = [
 ]
 
 
-def ejecutar(cmd, cwd, timeout=300):
+def _limitar_memoria():
+    # Un mutante puede disparar el consumo de memoria (p.ej. una pila de
+    # iterador que crece sin fin): se limita para no tumbar la máquina/runner.
+    lim = 1024 * 1024 * 1024
+    resource.setrlimit(resource.RLIMIT_AS, (lim, lim))
+
+
+def ejecutar(cmd, cwd, timeout=300, limitar=False):
     try:
         r = subprocess.run(cmd, cwd=cwd, stdout=subprocess.PIPE,
-                           stderr=subprocess.STDOUT, timeout=timeout)
+                           stderr=subprocess.STDOUT, timeout=timeout,
+                           preexec_fn=_limitar_memoria if limitar else None)
         return r.returncode
     except subprocess.TimeoutExpired:
         return -999
@@ -134,13 +143,16 @@ def mata(dir_mut, casos):
     if ejecutar([CXX, "-std=c++11", "-O1", "tests/test_tad.cpp", "anuncio.cpp",
                  "fecha.cpp", "-o", "test_tad"], dir_mut) != 0:
         return "los tests unitarios no compilan"
-    if ejecutar(["./test_tad"], dir_mut, timeout=120) != 0:
+    rc = ejecutar(["./test_tad"], dir_mut, timeout=60, limitar=True)
+    if rc == -999:
+        return "tests unitarios (se cuelga: superado el tiempo límite)"
+    if rc != 0:
         return "tests unitarios"
     run = os.path.join(dir_mut, "run")
     os.makedirs(run, exist_ok=True)
     for ent, esp in casos:
         shutil.copy(ent, os.path.join(run, "entrada.txt"))
-        if ejecutar([os.path.join(dir_mut, "prog")], run, timeout=30) != 0:
+        if ejecutar([os.path.join(dir_mut, "prog")], run, timeout=20, limitar=True) != 0:
             return "el programa falla con " + os.path.basename(os.path.dirname(ent) or ent)
         if open(os.path.join(run, "salida.txt"), "rb").read() != open(esp, "rb").read():
             nombre = os.path.relpath(ent, RAIZ) if ent.startswith(RAIZ) else os.path.basename(ent)
@@ -165,7 +177,7 @@ def main():
         if motivo:
             print("El código ORIGINAL no pasa los tests (%s): se aborta." % motivo)
             return 2
-        print("  código original: pasa todos los tests\n")
+        print("  código original: pasa todos los tests\n", flush=True)
         for i, (nombre, fich, a, b) in enumerate(MUTANTES):
             if filtro not in nombre:
                 continue
@@ -180,7 +192,7 @@ def main():
             open(ruta, "w", encoding="utf-8").write(src.replace(a, b))
             motivo = mata(d, casos)
             if motivo:
-                print("  [MUERTO] %-58s detectado por: %s" % (nombre, motivo))
+                print("  [MUERTO] %-58s detectado por: %s" % (nombre, motivo), flush=True)
             else:
                 print("  [VIVO  ] %-58s ¡NINGÚN TEST LO DETECTA!" % nombre)
                 vivos.append(nombre)
