@@ -1,0 +1,190 @@
+LT
+LO
+2026-05-01
+LC
+Venta
+EC
+Venta
+O
+ID40
+P
+2026-01-01
+BC
+Inexistente
+B
+ID50
+A
+ID50
+Bicicleta montaña
+Bicicleta de montaña talla M, poco uso
+Venta
+2026-05-01
+2026-12-01
+A
+ID30
+Busco piso
+Busco piso de 2 habitaciones cerca del campus
+Compra
+2026-03-01
+2026-09-30
+A
+ID70
+Guitarra acústica
+Guitarra acústica con funda
+Venta
+2026-07-01
+2026-12-31
+A
+ID20
+Libros EDA
+Lote de libros de algoritmia
+Venta
+2026-02-01
+2026-06-30
+A
+ID40
+Plaza garaje
+Plaza de garaje en el centro
+Alquiler
+2026-04-01
+2026-10-01
+A
+ID60
+Compro móvil
+Compro móvil de segunda mano
+Compra
+2026-06-01
+2026-11-01
+A
+ID80
+Sofá cama
+Sofá cama de tres plazas
+Venta
+2026-08-01
+2027-01-15
+A
+ID35
+Escritorio
+Escritorio de madera con cajones
+Venta
+2026-03-15
+2026-08-15
+A
+ID45
+Busco portátil
+Busco portátil para programar
+Compra
+2026-04-15
+2026-09-15
+A
+ID65
+Trastero
+Trastero de 5 metros cuadrados
+Alquiler
+2026-06-15
+2026-12-15
+A
+ID50
+Bicicleta carretera
+Otra bicicleta
+Venta
+2026-05-02
+2026-12-02
+LT
+LC
+Venta
+LC
+Compra
+LC
+venta
+LO
+2026-05-01
+LO
+2026-01-01
+LO
+2027-01-01
+B
+ID50
+B
+ID20
+B
+ID99
+B
+id70
+LT
+LC
+Venta
+C
+ID40
+Plaza garaje
+Vendo plaza de garaje en el centro
+Venta
+2026-01-10
+2026-10-01
+C
+ID20
+Libros EDA
+Ya no existe
+Venta
+2026-02-01
+2026-06-30
+E
+ID45
+E
+ID20
+E
+id45
+O
+ID40
+O
+ID50
+BC
+Compra
+LT
+LC
+Venta
+LO
+2026-06-20
+EC
+Compra
+EC
+Alquiler
+P
+2026-06-20
+LT
+P
+2026-06-20
+BC
+Compra
+BC
+Venta
+LT
+LO
+2027-01-01
+LC
+Venta
+O
+ID70
+E
+ID70
+EC
+Venta
+B
+ID70
+P
+2027-01-01
+A
+ID15
+Patinete eléctrico
+Patinete eléctrico con cargador
+Venta
+2026-11-01
+2027-02-01
+A
+ID05
+Clases de C++
+Doy clases particulares de C++
+Servicios
+2026-10-15
+2027-01-31
+LT

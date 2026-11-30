@@ -1,0 +1,95 @@
+-----LISTADO: 0
+-----
+ANTERIORES A: 2026-05-01 ---  --- 
+DE CATEGORIA: Venta ---  --- 
+CATEGORIA DESCONOCIDA: Venta
+NO LOCALIZADO: ID40
+NO PURGADOS: 2026-01-01
+NO ELIMINADOS: Inexistente
+NO BORRADO: ID50
+INTRODUCIDO: ID50:::Bicicleta montaña:::Venta:::Bicicleta de montaña talla M, poco uso:::2026-05-01:::2026-12-01
+INTRODUCIDO: ID30:::Busco piso:::Compra:::Busco piso de 2 habitaciones cerca del campus:::2026-03-01:::2026-09-30
+INTRODUCIDO: ID70:::Guitarra acústica:::Venta:::Guitarra acústica con funda:::2026-07-01:::2026-12-31
+INTRODUCIDO: ID20:::Libros EDA:::Venta:::Lote de libros de algoritmia:::2026-02-01:::2026-06-30
+INTRODUCIDO: ID40:::Plaza garaje:::Alquiler:::Plaza de garaje en el centro:::2026-04-01:::2026-10-01
+INTRODUCIDO: ID60:::Compro móvil:::Compra:::Compro móvil de segunda mano:::2026-06-01:::2026-11-01
+INTRODUCIDO: ID80:::Sofá cama:::Venta:::Sofá cama de tres plazas:::2026-08-01:::2027-01-15
+INTRODUCIDO: ID35:::Escritorio:::Venta:::Escritorio de madera con cajones:::2026-03-15:::2026-08-15
+INTRODUCIDO: ID45:::Busco portátil:::Compra:::Busco portátil para programar:::2026-04-15:::2026-09-15
+INTRODUCIDO: ID65:::Trastero:::Alquiler:::Trastero de 5 metros cuadrados:::2026-06-15:::2026-12-15
+NO INTRODUCIDO: ID50:::Bicicleta carretera:::Venta:::Otra bicicleta:::2026-05-02:::2026-12-02
+-----LISTADO: 10
+[ ID20 -de-> Venta ;;; Libros EDA ] (2026-02-01) --- Lote de libros de algoritmia --- (2026-06-30)
+[ ID30 -de-> Compra ;;; Busco piso ] (2026-03-01) --- Busco piso de 2 habitaciones cerca del campus --- (2026-09-30)
+[ ID35 -de-> Venta ;;; Escritorio ] (2026-03-15) --- Escritorio de madera con cajones --- (2026-08-15)
+[ ID40 -de-> Alquiler ;;; Plaza garaje ] (2026-04-01) --- Plaza de garaje en el centro --- (2026-10-01)
+[ ID45 -de-> Compra ;;; Busco portátil ] (2026-04-15) --- Busco portátil para programar --- (2026-09-15)
+[ ID50 -de-> Venta ;;; Bicicleta montaña ] (2026-05-01) --- Bicicleta de montaña talla M, poco uso --- (2026-12-01)
+[ ID60 -de-> Compra ;;; Compro móvil ] (2026-06-01) --- Compro móvil de segunda mano --- (2026-11-01)
+[ ID65 -de-> Alquiler ;;; Trastero ] (2026-06-15) --- Trastero de 5 metros cuadrados --- (2026-12-15)
+[ ID70 -de-> Venta ;;; Guitarra acústica ] (2026-07-01) --- Guitarra acústica con funda --- (2026-12-31)
+[ ID80 -de-> Venta ;;; Sofá cama ] (2026-08-01) --- Sofá cama de tres plazas --- (2027-01-15)
+-----
+DE CATEGORIA: Venta --- ID50:::ID20:::ID35:::ID70:::ID80 --- 
+DE CATEGORIA: Compra --- ID30:::ID45:::ID60 --- 
+DE CATEGORIA: venta ---  --- 
+ANTERIORES A: 2026-05-01 --- ID20:::ID35:::ID45:::ID40:::ID30 --- 
+ANTERIORES A: 2026-01-01 ---  --- 
+ANTERIORES A: 2027-01-01 --- ID20:::ID35:::ID45:::ID40:::ID30:::ID65:::ID60:::ID80:::ID70:::ID50 --- 
+BORRADO: ID50
+BORRADO: ID20
+NO BORRADO: ID99
+NO BORRADO: id70
+-----LISTADO: 8
+[ ID30 -de-> Compra ;;; Busco piso ] (2026-03-01) --- Busco piso de 2 habitaciones cerca del campus --- (2026-09-30)
+[ ID35 -de-> Venta ;;; Escritorio ] (2026-03-15) --- Escritorio de madera con cajones --- (2026-08-15)
+[ ID40 -de-> Alquiler ;;; Plaza garaje ] (2026-04-01) --- Plaza de garaje en el centro --- (2026-10-01)
+[ ID45 -de-> Compra ;;; Busco portátil ] (2026-04-15) --- Busco portátil para programar --- (2026-09-15)
+[ ID60 -de-> Compra ;;; Compro móvil ] (2026-06-01) --- Compro móvil de segunda mano --- (2026-11-01)
+[ ID65 -de-> Alquiler ;;; Trastero ] (2026-06-15) --- Trastero de 5 metros cuadrados --- (2026-12-15)
+[ ID70 -de-> Venta ;;; Guitarra acústica ] (2026-07-01) --- Guitarra acústica con funda --- (2026-12-31)
+[ ID80 -de-> Venta ;;; Sofá cama ] (2026-08-01) --- Sofá cama de tres plazas --- (2027-01-15)
+-----
+DE CATEGORIA: Venta --- ID35:::ID70:::ID80 --- 
+CAMBIADO: ID40:::Plaza garaje:::Venta:::Vendo plaza de garaje en el centro:::2026-01-10:::2026-10-01
+NO CAMBIADO: ID20
+EXISTENTE: ID45
+DESCONOCIDO: ID20
+DESCONOCIDO: id45
+LOCALIZADO: ID40:::Plaza garaje:::Venta:::Vendo plaza de garaje en el centro:::2026-01-10:::2026-10-01
+NO LOCALIZADO: ID50
+ELIMINADOS: Compra
+-----LISTADO: 5
+[ ID35 -de-> Venta ;;; Escritorio ] (2026-03-15) --- Escritorio de madera con cajones --- (2026-08-15)
+[ ID40 -de-> Venta ;;; Plaza garaje ] (2026-01-10) --- Vendo plaza de garaje en el centro --- (2026-10-01)
+[ ID65 -de-> Alquiler ;;; Trastero ] (2026-06-15) --- Trastero de 5 metros cuadrados --- (2026-12-15)
+[ ID70 -de-> Venta ;;; Guitarra acústica ] (2026-07-01) --- Guitarra acústica con funda --- (2026-12-31)
+[ ID80 -de-> Venta ;;; Sofá cama ] (2026-08-01) --- Sofá cama de tres plazas --- (2027-01-15)
+-----
+DE CATEGORIA: Venta --- ID40:::ID35:::ID70:::ID80 --- 
+ANTERIORES A: 2026-06-20 --- ID35:::ID65:::ID40 --- 
+CATEGORIA DESCONOCIDA: Compra
+CATEGORIA CONOCIDA: Alquiler
+PURGADOS: 2026-06-20
+-----LISTADO: 2
+[ ID70 -de-> Venta ;;; Guitarra acústica ] (2026-07-01) --- Guitarra acústica con funda --- (2026-12-31)
+[ ID80 -de-> Venta ;;; Sofá cama ] (2026-08-01) --- Sofá cama de tres plazas --- (2027-01-15)
+-----
+NO PURGADOS: 2026-06-20
+NO ELIMINADOS: Compra
+ELIMINADOS: Venta
+-----LISTADO: 0
+-----
+ANTERIORES A: 2027-01-01 ---  --- 
+DE CATEGORIA: Venta ---  --- 
+NO LOCALIZADO: ID70
+DESCONOCIDO: ID70
+CATEGORIA DESCONOCIDA: Venta
+NO BORRADO: ID70
+NO PURGADOS: 2027-01-01
+INTRODUCIDO: ID15:::Patinete eléctrico:::Venta:::Patinete eléctrico con cargador:::2026-11-01:::2027-02-01
+INTRODUCIDO: ID05:::Clases de C++:::Servicios:::Doy clases particulares de C++:::2026-10-15:::2027-01-31
+-----LISTADO: 2
+[ ID05 -de-> Servicios ;;; Clases de C++ ] (2026-10-15) --- Doy clases particulares de C++ --- (2027-01-31)
+[ ID15 -de-> Venta ;;; Patinete eléctrico ] (2026-11-01) --- Patinete eléctrico con cargador --- (2027-02-01)
+-----
