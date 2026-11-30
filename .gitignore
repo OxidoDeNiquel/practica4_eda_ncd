@@ -1,0 +1,6 @@
+# Artefactos de compilación y de los tests
+tests/build/
+a.out
+*.o
+*.out
+__pycache__/

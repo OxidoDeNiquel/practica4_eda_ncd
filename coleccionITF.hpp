@@ -45,12 +45,21 @@ template <typename T> bool anyadir(coleccionITF<T> &c, const T &i);
 // i.
 template <typename T> void actualizar(coleccionITF<T> &c, const T &i);
 
-// Borra del subárbol a el nodo con el máximo identificador y devuelve su ítem en d.
-// Precondición: a != nullptr.
+// Borra del árbol de raíz apuntada por p el nodo con el máximo identificador
+// (el situado más a la derecha) y devuelve su ítem en d. El hijo izquierdo
+// del nodo borrado ocupa su lugar, por lo que se mantiene la propiedad de ABB.
+// Precondición: p != nullptr.
 template <typename T> void borrarMax(typename coleccionITF<T>::Nodo *&p, T &d);
 
+// Elimina del árbol el nodo apuntado por p (p != nullptr), manteniendo la
+// propiedad de ABB: si no tiene hijo izquierdo, p pasa a apuntar a su hijo
+// derecho; si lo tiene, el dato del nodo se sustituye por el máximo de su
+// subárbol izquierdo, que se borra de ese subárbol.
+template <typename T> void borrarNodo(typename coleccionITF<T>::Nodo *&p);
+
 // Si en el árbol de raíz apuntada por p hay un ítem con identificador ident,
-// lo borra y borrado = verdad. En caso contrario, p no se modifica y borrado = falso.
+// lo borra (manteniendo la propiedad de ABB) y devuelve borrado = verdad.
+// En caso contrario, el árbol no se modifica y devuelve borrado = falso.
 template <typename T> void borrarRec(const string &ident, typename coleccionITF<T>::Nodo *&p, bool &borrado);
 
 
@@ -73,15 +82,28 @@ template <typename T> string obsoletos(const Fecha &f, const string &separador,
 
 // Recorre en post-orden el árbol de raíz apuntada por p y añade a resultado
 // (separados por separador) los identificadores de los ítems con fecha
-// estrictamente anterior a f.
+// estrictamente anterior a f. esPrimero indica si todavía no se ha añadido
+// ningún identificador (no se usa resultado == "" porque un identificador
+// puede ser la cadena vacía).
 template <typename T> void obsoletosRec(const Fecha &f, const string &separador,
-                  typename coleccionITF<T>::Nodo *p, string &resultado);
+                  typename coleccionITF<T>::Nodo *p, string &resultado,
+                  bool &esPrimero);
 
 // Elimina de c todos los ítems con fecha estrictamente anterior a f.
 template <typename T> void purgar(const Fecha &f, coleccionITF<T> &c);
 
+// Recorre en post-orden el árbol de raíz apuntada por p y elimina de él todos
+// los ítems con fecha estrictamente anterior a f. En borrados se suma el
+// número de ítems eliminados.
+template <typename T> void purgarRec(const Fecha &f, typename coleccionITF<T>::Nodo *&p,
+                                     int &borrados);
+
 // Devuelve verdad si y sólo si en c hay algún ítem i cuyo tema es igual a t.
 template <typename T> bool existeTema(const string &t, const coleccionITF<T> &c);
+
+// Devuelve verdad si y sólo si en el árbol de raíz apuntada por p hay algún
+// ítem cuyo tema es igual a t.
+template <typename T> bool existeTemaRec(const string &t, typename coleccionITF<T>::Nodo *p);
 
 // Devuelve la cadena resultante de concatenar los identificadores de todos los
 // ítems que hay en c con tema igual a t, separados entre sí por la cadena
@@ -96,6 +118,12 @@ template <typename T> void delTemaAux(const string &t, const string &separador,
 
 // Elimina de c todos los ítems i cuyo tema es igual a t.
 template <typename T> void zanjarTema(const string &t, coleccionITF<T> &c);
+
+// Recorre en post-orden el árbol de raíz apuntada por p y elimina de él todos
+// los ítems cuyo tema es igual a t. En borrados se suma el número de ítems
+// eliminados.
+template <typename T> void zanjarTemaRec(const string &t, typename coleccionITF<T>::Nodo *&p,
+                                         int &borrados);
 
 // Las siguientes operaciones constituyen un iterador que permite visitar los
 // elementos de la colección de forma que siempre se visiten antes los elementos
@@ -157,10 +185,17 @@ private:
   template <typename U> friend void borrarMax(typename coleccionITF<U>::Nodo *&p, U &d);
   template <typename U> friend void borrarRec(const string &ident, typename coleccionITF<U>::Nodo *&p, bool &borrado);
   template <typename U> friend void obsoletosRec(const Fecha &f, const string &separador,
-                                                 typename coleccionITF<U>::Nodo *p, string &resultado);
+                                                 typename coleccionITF<U>::Nodo *p, string &resultado,
+                                                 bool &esPrimero);
   template <typename U> friend void delTemaAux(const string &t, const string &separador,
                                                 typename coleccionITF<U>::Nodo *p, string &resultado, 
                                                 bool &esPrimero);
+  template <typename U> friend void borrarNodo(typename coleccionITF<U>::Nodo *&p);
+  template <typename U> friend void purgarRec(const Fecha &f, typename coleccionITF<U>::Nodo *&p,
+                                              int &borrados);
+  template <typename U> friend bool existeTemaRec(const string &t, typename coleccionITF<U>::Nodo *p);
+  template <typename U> friend void zanjarTemaRec(const string &t, typename coleccionITF<U>::Nodo *&p,
+                                                  int &borrados);
 
 
   Nodo *raiz;       // Puntero a la raíz del ABB (nullptr si la colección está vacía)
@@ -238,16 +273,20 @@ template <typename T> bool anyadir(coleccionITF<T> &c, const T &i) {
 }
 
 template <typename T> void actualizar(coleccionITF<T> &c, const T &i) {
-  typename coleccionITF<T>::Nodo *act = c.primero;
+  typename coleccionITF<T>::Nodo *act = c.raiz;
   string idBuscado = identificador(i);
 
-  // Avanzar mientras los identificadores sean estrictamente menores
-  while (act != nullptr && identificador(act->dato) < idBuscado) {
-    act = act->pNext;
+  // Búsqueda en el ABB: izquierda si es menor, derecha si es mayor
+  while (act != nullptr && identificador(act->dato) != idBuscado) {
+    if (idBuscado < identificador(act->dato)) {
+      act = act->izq;
+    } else {
+      act = act->der;
+    }
   }
 
-  // Sustituir el dato cuando se encuentra el identificador buscado
-  if (act != nullptr && identificador(act->dato) == idBuscado) {
+  // Sustituir el dato si se ha encontrado el identificador buscado
+  if (act != nullptr) {
     act->dato = i;
   }
 }
@@ -265,7 +304,6 @@ template <typename T> void borrarMax(typename coleccionITF<T>::Nodo *&p, T &d){
 }
 
 template <typename T> void borrarRec(const string &ident, typename coleccionITF<T>::Nodo *&p, bool &borrado){
-  typename coleccionITF<T>::Nodo *aux;
   if(p==nullptr){
     borrado=false;
   }else{
@@ -274,13 +312,8 @@ template <typename T> void borrarRec(const string &ident, typename coleccionITF<
     }else if(ident > identificador(p->dato)){
       borrarRec<T>(ident, p->der, borrado);
     }else{
-      if (p->izq == nullptr){
-        aux=p;
-        p=p->der;
-        delete aux;
-      }else{
-        borrarMax<T>(p->izq, p->dato);
-      }
+      // Encontrado: se elimina el nodo conservando la propiedad de ABB
+      borrarNodo<T>(p);
       borrado=true;
     }
   }
@@ -325,95 +358,95 @@ template <typename T> T obtenerITF(const string &ident, const coleccionITF<T> &c
 template <typename T> string obsoletos(const Fecha &f, const string &separador,
                  const coleccionITF<T> &c) {
   string resultado = "";
-  obsoletosRec<T>(f, separador, c.raiz, resultado);
+  bool esPrimero = true;
+  obsoletosRec<T>(f, separador, c.raiz, resultado, esPrimero);
   return resultado;
 }
 
 template <typename T>
 void obsoletosRec(const Fecha &f, const string &separador,
-                  typename coleccionITF<T>::Nodo *p, string &resultado){
+                  typename coleccionITF<T>::Nodo *p, string &resultado,
+                  bool &esPrimero){
   if(p!=nullptr){
-    obsoletosRec<T>(f, separador, p->izq, resultado);
-    obsoletosRec<T>(f, separador, p->der, resultado);
+    // Post-orden: subárbol izquierdo, subárbol derecho y, por último, la raíz
+    obsoletosRec<T>(f, separador, p->izq, resultado, esPrimero);
+    obsoletosRec<T>(f, separador, p->der, resultado, esPrimero);
 
     if(anterior(fecha(p->dato), f)){
-      if(resultado!=""){
+      // Separador solo entre identificadores, nunca delante del primero
+      if(!esPrimero){
         resultado += separador;
       }
       resultado += identificador(p->dato);
+      esPrimero = false;
     }
   }
 }
 
+template <typename T> void borrarNodo(typename coleccionITF<T>::Nodo *&p) {
+  typename coleccionITF<T>::Nodo *aux;
+  if (p->izq == nullptr) {
+    // Sin hijo izquierdo: el hijo derecho ocupa su lugar
+    aux = p;
+    p = p->der;
+    delete aux;
+  } else {
+    // Con hijo izquierdo: se sustituye por el máximo de ese subárbol
+    borrarMax<T>(p->izq, p->dato);
+  }
+}
+
 template <typename T> void purgar(const Fecha &f, coleccionITF<T> &c) {
-  typename coleccionITF<T>::Nodo *act = c.primero;
-  typename coleccionITF<T>::Nodo *ant = nullptr;
+  int borrados = 0;
+  purgarRec<T>(f, c.raiz, borrados);
+  c.total -= borrados;
+}
 
-  while (act != nullptr) {
-    if (anterior(fecha(act->dato), f)) {
-      typename coleccionITF<T>::Nodo *aux = act;
+template <typename T> void purgarRec(const Fecha &f, typename coleccionITF<T>::Nodo *&p,
+                                     int &borrados) {
+  if (p != nullptr) {
+    // Primero se purgan los subárboles; así, si el nodo actual se sustituye
+    // por el máximo de su subárbol izquierdo, ese dato ya ha sido comprobado.
+    purgarRec<T>(f, p->izq, borrados);
+    purgarRec<T>(f, p->der, borrados);
 
-      // Desenlazar el nodo manteniendo el enlace de cabecera o del anterior
-      if (ant == nullptr) {
-        c.primero = act->pNext;
-      } else {
-        ant->pNext = act->pNext;
-      }
-
-      // Si el iterador apuntaba al nodo borrado, avanzarlo al siguiente
-      if (c.iterador == aux) {
-        c.iterador = act->pNext;
-      }
-
-      act = act->pNext;
-      c.total--;
-      delete aux;
-    } else {
-      ant = act;
-      act = act->pNext;
+    if (anterior(fecha(p->dato), f)) {
+      borrarNodo<T>(p);
+      borrados++;
     }
   }
 }
 
 template <typename T> void zanjarTema(const string &t, coleccionITF<T> &c) {
-  typename coleccionITF<T>::Nodo *act = c.primero;
-  typename coleccionITF<T>::Nodo *ant = nullptr;
+  int borrados = 0;
+  zanjarTemaRec<T>(t, c.raiz, borrados);
+  c.total -= borrados;
+}
 
-  while (act != nullptr) {
-    if (tema(act->dato) == t) {
-      typename coleccionITF<T>::Nodo *aux = act;
+template <typename T> void zanjarTemaRec(const string &t, typename coleccionITF<T>::Nodo *&p,
+                                         int &borrados) {
+  if (p != nullptr) {
+    // Post-orden: subárboles primero (ver purgarRec)
+    zanjarTemaRec<T>(t, p->izq, borrados);
+    zanjarTemaRec<T>(t, p->der, borrados);
 
-      // Desenlazar el nodo manteniendo el enlace de cabecera o del anterior
-      if (ant == nullptr) {
-        c.primero = act->pNext;
-      } else {
-        ant->pNext = act->pNext;
-      }
-
-      // Si el iterador apuntaba al nodo borrado, avanzarlo al siguiente
-      if (c.iterador == aux) {
-        c.iterador = act->pNext;
-      }
-
-      act = act->pNext;
-      c.total--;
-      delete aux;
-    } else {
-      ant = act;
-      act = act->pNext;
+    if (tema(p->dato) == t) {
+      borrarNodo<T>(p);
+      borrados++;
     }
   }
 }
 
 template <typename T> bool existeTema(const string &t, const coleccionITF<T> &c) {
-  typename coleccionITF<T>::Nodo *act = c.primero;
-  while (act != nullptr) {
-    if (tema(act->dato) == t) {
-      return true;
-    }
-    act = act->pNext;
+  return existeTemaRec<T>(t, c.raiz);
+}
+
+template <typename T> bool existeTemaRec(const string &t, typename coleccionITF<T>::Nodo *p) {
+  if (p == nullptr) {
+    return false;
   }
-  return false;
+  // Se detiene en cuanto encuentra un ítem con el tema buscado
+  return tema(p->dato) == t || existeTemaRec<T>(t, p->izq) || existeTemaRec<T>(t, p->der);
 }
 
 template <typename T>

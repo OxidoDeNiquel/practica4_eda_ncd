@@ -1,0 +1,36 @@
+INTRODUCIDO: LT:::A:::LC:::C:::2026-03-01:::2026-04-01
+INTRODUCIDO: A:::LT:::EC:::B:::2026-02-01:::2026-04-01
+INTRODUCIDO:  espacios :::  título  con  espacios  :::En venta :::desc ::: con ;;; separadores -de-> ---:::2026-01-15:::2026-04-01
+INTRODUCIDO: ñandú:::Pájaro:::Ñ:::Descripción con tildes: áéíóú ÁÉÍÓÚ ü:::2024-02-29:::2026-04-01
+-----LISTADO: 4
+[  espacios  -de-> En venta  ;;;   título  con  espacios   ] (2026-01-15) --- desc ::: con ;;; separadores -de-> --- --- (2026-04-01)
+[ A -de-> EC ;;; LT ] (2026-02-01) --- B --- (2026-04-01)
+[ LT -de-> LC ;;; A ] (2026-03-01) --- C --- (2026-04-01)
+[ ñandú -de-> Ñ ;;; Pájaro ] (2024-02-29) --- Descripción con tildes: áéíóú ÁÉÍÓÚ ü --- (2026-04-01)
+-----
+EXISTENTE: LT
+DESCONOCIDO:  espacios
+EXISTENTE:  espacios 
+LOCALIZADO: A:::LT:::EC:::B:::2026-02-01:::2026-04-01
+CATEGORIA DESCONOCIDA: En venta
+CATEGORIA CONOCIDA: En venta 
+DE CATEGORIA: LC --- LT --- 
+DE CATEGORIA: EC --- A --- 
+ANTERIORES A: 2026-03-01 ---  espacios :::A:::ñandú --- 
+BORRADO: LT
+-----LISTADO: 3
+[  espacios  -de-> En venta  ;;;   título  con  espacios   ] (2026-01-15) --- desc ::: con ;;; separadores -de-> --- --- (2026-04-01)
+[ A -de-> EC ;;; LT ] (2026-02-01) --- B --- (2026-04-01)
+[ ñandú -de-> Ñ ;;; Pájaro ] (2024-02-29) --- Descripción con tildes: áéíóú ÁÉÍÓÚ ü --- (2026-04-01)
+-----
+CAMBIADO: A:::nuevo título:::LC:::nueva desc:::2026-05-01:::2026-06-01
+LOCALIZADO: A:::nuevo título:::LC:::nueva desc:::2026-05-01:::2026-06-01
+ELIMINADOS: En venta 
+-----LISTADO: 2
+[ A -de-> LC ;;; nuevo título ] (2026-05-01) --- nueva desc --- (2026-06-01)
+[ ñandú -de-> Ñ ;;; Pájaro ] (2024-02-29) --- Descripción con tildes: áéíóú ÁÉÍÓÚ ü --- (2026-04-01)
+-----
+PURGADOS: 2026-03-01
+-----LISTADO: 1
+[ A -de-> LC ;;; nuevo título ] (2026-05-01) --- nueva desc --- (2026-06-01)
+-----

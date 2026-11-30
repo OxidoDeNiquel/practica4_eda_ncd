@@ -1,0 +1,64 @@
+name: CI - Tests EDA Práctica 4
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+    branches: ['**']
+  workflow_dispatch:
+
+jobs:
+  suite:
+    name: Batería completa (cumplimiento, unitarios, sanitizers, fuzz, valgrind)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+      - name: Versiones
+        run: g++ --version && python3 --version
+      - name: Ejecutar tests/run_tests.sh
+        env:
+          FUZZ: '600'
+        run: bash tests/run_tests.sh
+      - name: Guardar entradas que fallan
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: entradas-que-fallan
+          path: tests/build/fallos/
+
+  compiladores:
+    # lab000 puede tener un compilador antiguo: se prueba con varias versiones
+    name: Compilación y casos con ${{ matrix.imagen }}
+    runs-on: ubuntu-latest
+    container: ${{ matrix.imagen }}
+    strategy:
+      fail-fast: false
+      matrix:
+        imagen: ['gcc:7', 'gcc:9', 'gcc:11', 'gcc:13', 'gcc:latest']
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar tests/run_tests.sh
+        env:
+          FUZZ: '100'
+        run: bash tests/run_tests.sh
+
+  clang:
+    name: Compilación y tests con clang
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar tests/run_tests.sh con clang++
+        env:
+          CXX: clang++
+          FUZZ: '200'
+        run: bash tests/run_tests.sh
+
+  mutantes:
+    name: Pruebas de mutación (¿los tests detectan fallos?)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ejecutar tests/mutantes.py
+        run: python3 tests/mutantes.py

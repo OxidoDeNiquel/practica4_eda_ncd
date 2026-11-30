@@ -1,4 +1,13 @@
-﻿#ifndef _FECHA_HPP
+﻿/*
+ * TAD fecha: código suministrado por los profesores de la asignatura
+ * Estructuras de Datos y Algoritmos (Universidad de Zaragoza), utilizado
+ * sin modificaciones en la Práctica 4.
+ *
+ * Práctica realizada por: Carla Burdaspar, Ivan Deza y Níobe Clavería
+ * NIP: 895743, 837603, 869412
+ */
+
+#ifndef _FECHA_HPP
 #define _FECHA_HPP
 
 // Interfaz del TAD fecha. Pre-declaraciones:

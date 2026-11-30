@@ -1,0 +1,65 @@
+A
+LT
+A
+C
+LC
+2026-03-01
+2026-04-01
+A
+A
+LT
+B
+EC
+2026-02-01
+2026-04-01
+A
+ espacios 
+  título  con  espacios  
+desc ::: con ;;; separadores -de-> ---
+En venta 
+2026-01-15
+2026-04-01
+A
+ñandú
+Pájaro
+Descripción con tildes: áéíóú ÁÉÍÓÚ ü
+Ñ
+2024-02-29
+2026-04-01
+LT
+E
+LT
+E
+ espacios
+E
+ espacios 
+O
+A
+EC
+En venta
+EC
+En venta 
+LC
+LC
+LC
+EC
+LO
+2026-03-01
+B
+LT
+LT
+C
+A
+nuevo título
+nueva desc
+LC
+2026-05-01
+2026-06-01
+O
+A
+BC
+En venta 
+LT
+P
+2026-03-01
+LT

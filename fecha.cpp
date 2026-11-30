@@ -1,15 +1,24 @@
+/*
+ * TAD fecha: código suministrado por los profesores de la asignatura
+ * Estructuras de Datos y Algoritmos (Universidad de Zaragoza), utilizado
+ * sin modificaciones en la Práctica 4.
+ *
+ * Práctica realizada por: Carla Burdaspar, Ivan Deza y Níobe Clavería
+ * NIP: 895743, 837603, 869412
+ */
+
 #include "fecha.hpp"
    
 // Implementacion de las operaciones del TAD fecha.
 
    // Operaciones auxiliares sobre enteros.
 
-   // Devuelve verdad si y s�lo si el a�o a es bisiesto.
+   // Devuelve verdad si y sólo si el año a es bisiesto.
    bool esBisiesto(int a) {
      return (a % 4 == 0 && !(a % 100 == 0 && a % 400 != 0));
    }
 
-   // Devuelve verdad si y s�lo si (d,m,a) representan una fecha v�lida.
+   // Devuelve verdad si y sólo si (d,m,a) representan una fecha válida.
    bool esFechaValida(int d, int m, int a) {
      bool valida = 1583 <= a && 1 <= m && m <= 12;
      if (valida) {
